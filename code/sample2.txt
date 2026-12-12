@@ -1,1 +1,2 @@
 This is the second sample file
+Updating sample 2 file

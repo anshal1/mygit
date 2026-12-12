@@ -3,12 +3,13 @@ pub mod actions {
         collections::HashMap,
         env,
         fs::{self, File, OpenOptions},
-        io::{BufRead, BufReader},
+        io::{BufRead, BufReader, Write},
         os::unix::fs::FileExt,
         path::{Path, PathBuf},
         process::exit,
     };
 
+    use datetime::{DatePiece, LocalDateTime, TimePiece};
     use serde::{Deserialize, Serialize};
     use serde_json::Value;
     use sha2::{Digest, Sha256};
@@ -76,12 +77,12 @@ pub mod actions {
     }
 
     pub fn read_file_and_create_hash(file_path: &String) -> String {
-        let path = Path::new(file_path);
-        let file = File::open(path).unwrap();
+        let file = File::open(file_path).unwrap();
         let buff = BufReader::new(file);
         let mut hasher = Sha256::new();
         for line in buff.lines() {
-            hasher.update(line.unwrap().as_bytes());
+            let line = line.unwrap();
+            hasher.update(line);
         }
         let hash = hasher.finalize();
         let hash_string = hash
@@ -92,13 +93,29 @@ pub mod actions {
     }
 
     pub fn add_file(file_path: &String, git_paths: &[GitPaths; 4]) {
+        if file_path.is_empty() {
+            return;
+        }
         let object_path = git_paths.iter().find(|pth| pth.name == "Objects").unwrap();
         let index_path = git_paths.iter().find(|pth| pth.name == "Index").unwrap();
 
         if !index_path.path.join("index.json").exists() {
             File::create(index_path.path.join("index.json")).unwrap();
         }
-
+        let cwd = env::current_dir().unwrap();
+        let path = cwd.join(file_path);
+        if path.is_dir() {
+            println!("Is directory: {}", file_path);
+            for entry in path.read_dir().expect("") {
+                if let Ok(entry) = entry {
+                    add_file(
+                        &String::from(path.join(entry.file_name()).to_str().unwrap()),
+                        git_paths,
+                    );
+                }
+            }
+            return;
+        }
         let hash_name = read_file_and_create_hash(file_path);
         if object_path.path.join(&hash_name).exists() {
             // to nothing
@@ -165,17 +182,45 @@ pub mod actions {
             commit_json_str.push_str("{\"commits\":[]}");
         }
         let mut commits: Commit = serde_json::from_str(commit_json_str.as_str()).unwrap();
+        let date_time = LocalDateTime::now();
+        let date = date_time.date();
+        let time = date_time.time();
+        let format_date = format!(
+            "{} {} {}",
+            date.day(),
+            date.month().months_from_january() + 1,
+            date.year()
+        );
+        let format_time = format!("{} {}", time.minute(), time.hour());
         for key in index.keys() {
             commits.commits.push(CommitVal {
                 path: String::from(key),
                 hash: String::from(&index[key]),
                 commit_message: String::from(commit_message),
-                date: "100".to_string(),
+                date: format!("{} - {}", format_date, format_time),
             });
         }
         match commit_file.write_all_at(serde_json::to_string(&commits).unwrap().as_bytes(), 0) {
-            Ok(_) => index_file.set_len(0).unwrap(),
-            Err(e) => {}
+            Ok(_) => {
+                index_file.set_len(0).unwrap();
+                let head = git_paths.iter().find(|pth| pth.name == "Head").unwrap();
+                let mut head_file = OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .open(head.path.join("head.txt"))
+                    .unwrap();
+                match head_file.set_len(0) {
+                    Ok(_) => head_file.write_all(commit_message.as_bytes()).unwrap(),
+                    Err(e) => {
+                        println!("{}", e);
+                        exit(0);
+                    }
+                };
+            }
+            Err(e) => {
+                println!("{}", e);
+                exit(0);
+            }
         };
     }
 }

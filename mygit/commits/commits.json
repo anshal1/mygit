@@ -1,16 +1,1 @@
-{
-  "commits": [
-    {
-      "path": "./code/sample.txt",
-      "hash": "5447a04a400b2206bc206a63add4bb99f6b63da27b93fe262e06e9a8c0068c2b",
-      "commit_message": "initial commit",
-      "date": "100"
-    },
-    {
-      "path": "./code/sample2.txt",
-      "hash": "e3fa3a87950912030bbb60c2e7fd132c0a8259515f0eadb33a10941d77a04d39",
-      "commit_message": "initial commit",
-      "date": "100"
-    }
-  ]
-}
+{"commits":[{"path":"/home/n_anshal/projects/mygit/code/sample.txt","hash":"c58440cf7e0e589c51cab78aabccbecedab753cad91ccc5eec0ca8bc7007ec2e","commit_message":"reading directory instead of single file","date":"12 12 2026 - 49 12"},{"path":"/home/n_anshal/projects/mygit/code/sample2.txt","hash":"99ec4d74ac91097a59d914f6f41818129a93dd57e95e386c6366ea1ccbad2773","commit_message":"reading directory instead of single file","date":"12 12 2026 - 49 12"},{"path":"/home/n_anshal/projects/mygit/code/sub_dir/sub_dir.txt","hash":"64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c","commit_message":"reading directory instead of single file","date":"12 12 2026 - 49 12"}]}

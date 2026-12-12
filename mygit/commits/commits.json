@@ -1,0 +1,16 @@
+{
+  "commits": [
+    {
+      "path": "./code/sample.txt",
+      "hash": "5447a04a400b2206bc206a63add4bb99f6b63da27b93fe262e06e9a8c0068c2b",
+      "commit_message": "initial commit",
+      "date": "100"
+    },
+    {
+      "path": "./code/sample2.txt",
+      "hash": "e3fa3a87950912030bbb60c2e7fd132c0a8259515f0eadb33a10941d77a04d39",
+      "commit_message": "initial commit",
+      "date": "100"
+    }
+  ]
+}

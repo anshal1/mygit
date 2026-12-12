@@ -9,10 +9,11 @@ pub mod actions {
         process::exit,
     };
 
-    use datetime::{DatePiece, LocalDateTime, TimePiece};
     use serde::{Deserialize, Serialize};
     use serde_json::Value;
     use sha2::{Digest, Sha256};
+
+    use crate::utils::utc_date_time;
 
     #[derive(Debug)]
     pub struct GitPaths {
@@ -105,7 +106,6 @@ pub mod actions {
         let cwd = env::current_dir().unwrap();
         let path = cwd.join(file_path);
         if path.is_dir() {
-            println!("Is directory: {}", file_path);
             for entry in path.read_dir().expect("") {
                 if let Ok(entry) = entry {
                     add_file(
@@ -182,22 +182,12 @@ pub mod actions {
             commit_json_str.push_str("{\"commits\":[]}");
         }
         let mut commits: Commit = serde_json::from_str(commit_json_str.as_str()).unwrap();
-        let date_time = LocalDateTime::now();
-        let date = date_time.date();
-        let time = date_time.time();
-        let format_date = format!(
-            "{} {} {}",
-            date.day(),
-            date.month().months_from_january() + 1,
-            date.year()
-        );
-        let format_time = format!("{} {}", time.minute(), time.hour());
         for key in index.keys() {
             commits.commits.push(CommitVal {
                 path: String::from(key),
                 hash: String::from(&index[key]),
                 commit_message: String::from(commit_message),
-                date: format!("{} - {}", format_date, format_time),
+                date: utc_date_time(),
             });
         }
         match commit_file.write_all_at(serde_json::to_string(&commits).unwrap().as_bytes(), 0) {

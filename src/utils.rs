@@ -1,8 +1,4 @@
-use time::{OffsetDateTime, UtcOffset, format_description};
-
-const DATE_FORMAT: &str = "[year]-[month]-[day]";
-
-const TIME_FORMAT: &str = "[hour repr:12]:[minute] [period uppercase]";
+use time::{OffsetDateTime, UtcOffset};
 
 fn pad_number(num: &String) -> String {
     let mut string = String::from("0");

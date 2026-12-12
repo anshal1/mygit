@@ -1,1 +1,0 @@
-reading directory instead of single file

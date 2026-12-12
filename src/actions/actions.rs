@@ -9,6 +9,7 @@ pub mod actions {
         process::exit,
     };
 
+    use same_file::is_same_file;
     use serde::{Deserialize, Serialize};
     use serde_json::Value;
     use sha2::{Digest, Sha256};
@@ -77,6 +78,39 @@ pub mod actions {
         ];
     }
 
+    fn read_gitignore() -> Vec<String> {
+        let cwd = env::current_dir().unwrap();
+        let mut content: Vec<String> = vec![];
+        let file: File = match File::open(cwd.join(".gitignore")) {
+            Ok(f) => f,
+            Err(_) => {
+                println!(
+                    ".gitignore file not found, it's recommended to create one even if its empty"
+                );
+                return content;
+            }
+        };
+        let buf = BufReader::new(file);
+        for line in buf.lines() {
+            let line = line.unwrap();
+            content.push(line);
+        }
+        content
+    }
+    fn compare_path(gitignore_paths: &Vec<String>, path: &PathBuf) -> bool {
+        let cwd = env::current_dir().unwrap();
+        let ignore = gitignore_paths.iter().find(|pth| {
+            let ignore_path = if pth.starts_with("/") {
+                cwd.join(pth.replacen("/", "", 1))
+            } else {
+                cwd.join(pth)
+            };
+            is_same_file(ignore_path, path).unwrap()
+        });
+        if let Some(_) = ignore { true } else { false }
+        // todo!()
+    }
+
     pub fn read_file_and_create_hash(file_path: &String) -> String {
         let file = File::open(file_path).unwrap();
         let buff = BufReader::new(file);
@@ -97,6 +131,7 @@ pub mod actions {
         if file_path.is_empty() {
             return;
         }
+        let gitignore_paths = &read_gitignore();
         let object_path = git_paths.iter().find(|pth| pth.name == "Objects").unwrap();
         let index_path = git_paths.iter().find(|pth| pth.name == "Index").unwrap();
 
@@ -105,6 +140,10 @@ pub mod actions {
         }
         let cwd = env::current_dir().unwrap();
         let path = cwd.join(file_path);
+        if compare_path(gitignore_paths, &path) {
+            println!("Ignoring this directory/file: {:?}", path);
+            return;
+        }
         if path.is_dir() {
             for entry in path.read_dir().expect("") {
                 if let Ok(entry) = entry {

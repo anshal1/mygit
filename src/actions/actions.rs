@@ -14,7 +14,7 @@ pub mod actions {
     use serde_json::Value;
     use sha2::{Digest, Sha256};
 
-    use crate::utils::utc_date_time;
+    use crate::utils::{format_log, paginated_log_reader, utc_date_time};
 
     #[derive(Debug)]
     pub struct GitPaths {
@@ -23,15 +23,15 @@ pub mod actions {
     }
     #[derive(Deserialize, Serialize, Debug)]
     pub struct CommitVal {
-        path: String,
-        hash: String,
-        commit_message: String,
-        date: String,
+        pub path: String,
+        pub hash: String,
+        pub commit_message: String,
+        pub date: String,
     }
 
     #[derive(Deserialize, Serialize, Debug)]
     pub struct Commit {
-        commits: Vec<CommitVal>,
+        pub commits: Vec<CommitVal>,
     }
 
     pub fn initialize_mygit() -> [GitPaths; 4] {
@@ -226,7 +226,7 @@ pub mod actions {
                 path: String::from(key),
                 hash: String::from(&index[key]),
                 commit_message: String::from(commit_message),
-                date: utc_date_time(),
+                date: utc_date_time().to_string(),
             });
         }
         match commit_file.write_all_at(serde_json::to_string(&commits).unwrap().as_bytes(), 0) {
@@ -251,5 +251,18 @@ pub mod actions {
                 exit(0);
             }
         };
+    }
+    pub fn read_log(limit: usize) {
+        let log_path = env::current_dir()
+            .unwrap()
+            .join("mygit/commits/commits.json");
+        if !log_path.exists() {
+            println!("No commits found");
+            exit(0)
+        }
+        let logs = paginated_log_reader(log_path, limit);
+        for log in logs {
+            println!("{}", format_log(&log))
+        }
     }
 }

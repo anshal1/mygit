@@ -111,20 +111,14 @@ pub mod actions {
         // todo!()
     }
 
-    pub fn read_file_and_create_hash(file_path: &String) -> String {
-        let file = File::open(file_path).unwrap();
-        let buff = BufReader::new(file);
-        let mut hasher = Sha256::new();
-        for line in buff.lines() {
-            let line = line.unwrap();
-            hasher.update(line);
-        }
-        let hash = hasher.finalize();
+    pub fn read_file_and_create_hash(file_path: &PathBuf) -> (String, Vec<u8>) {
+        let content = fs::read(file_path).unwrap();
+        let hash = Sha256::digest(&content);
         let hash_string = hash
             .iter()
             .map(|byte| format!("{:02x}", byte))
             .collect::<String>();
-        hash_string
+        (hash_string, content)
     }
 
     pub fn add_file(file_path: &String, git_paths: &[GitPaths; 4]) {
@@ -155,13 +149,23 @@ pub mod actions {
             }
             return;
         }
-        let hash_name = read_file_and_create_hash(file_path);
+        let (hash_name, content) = read_file_and_create_hash(&path);
         if object_path.path.join(&hash_name).exists() {
             // to nothing
             return;
         }
         // after creating the file, add the content of the file into this - TODO
-        File::create(object_path.path.join(&hash_name)).unwrap();
+        match File::create(object_path.path.join(&hash_name)) {
+            Ok(mut file) => {
+                if let Err(e) = file.write(&content) {
+                    println!("Unable to write the content to the object file: {}", e)
+                }
+            }
+            Err(_) => {
+                println!("Unable to create the object file at path: {:?}", path);
+                exit(0);
+            }
+        };
         let index_file = OpenOptions::new()
             .read(true)
             .write(true)

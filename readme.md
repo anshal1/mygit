@@ -41,10 +41,10 @@ cargo build --release
 ### 1. Initialize a repository
 
 ```bash
-cargo run add <file> || <dir>
+cargo run init
 ```
 
-MyGit automatically initializes its internal storage when executed for the first time in a project.
+MyGit also automatically initializes its internal storage when executed for the first time in a project.
 
 The following directory structure is created:
 
@@ -95,6 +95,14 @@ MyGit records the following information for each staged file:
 - Commit timestamp (UTC)
 
 After a successful commit, the staging index is cleared.
+
+### 4. Commit logs
+
+```bash
+cargo run log
+```
+
+Currently working on the feature to limit the no of logs printed on the console by using a user input.
 
 ## Internal Architecture
 

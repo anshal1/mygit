@@ -57,7 +57,7 @@ pub fn local_date_time(unix_timestamp: i64) -> String {
 }
 
 // limit 0 means all the logs
-pub fn paginated_log_reader(log_file_path: PathBuf, limit: usize) -> Vec<CommitVal> {
+pub fn paginated_log_reader(log_file_path: PathBuf, _limit: usize) -> Vec<CommitVal> {
     let file = File::open(log_file_path).unwrap();
     let buff = BufReader::new(file);
     let mut buffer = String::new();

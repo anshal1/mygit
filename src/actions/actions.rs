@@ -180,7 +180,7 @@ pub mod actions {
             json.push_str("{}");
         }
         let mut v: Value = serde_json::from_str(&json.as_str()).unwrap();
-        v[file_path] = Value::String(hash_name);
+        v[path.to_str().unwrap()] = Value::String(hash_name);
         let json_str = v.to_string();
         index_file.write_all_at(json_str.as_bytes(), 0).unwrap();
     }
